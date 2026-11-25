@@ -6,6 +6,7 @@ services:
     ports:
       - "172.17.0.1:3333:3333"
     environment:
+      TZ: Europe/Ljubljana
       NODE_ENV: production
       MELODIJA_DB: /data/melodija.db
       MELODIJA_BACKUP_DIR: /data/backups
