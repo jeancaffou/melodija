@@ -1,6 +1,10 @@
 <template>
-  <q-layout view="hHh lpR fFf" :class="['melodija-app', theme]">
-    <q-header v-if="theme === 'modern' && !introVisible" class="modern-header">
+  <q-layout
+    view="hHh lpR fFf"
+    :class="['melodija-app', theme, { 'splash-active': showSplash }]"
+    :style="showSplash ? { '--splash-viewport-height': splashViewportHeight } : undefined"
+  >
+    <q-header v-if="theme === 'modern' && !showSplash" class="modern-header">
       <q-toolbar>
         <q-toolbar-title class="modern-title">
           <img class="modern-title-icon" :src="melodijaIconUrl" alt="" />
@@ -423,96 +427,6 @@
                 </q-table>
               </div>
 
-              <div v-else-if="activeView === 'reports'" class="report-layout">
-                <article class="editor-panel report-options">
-                  <div class="panel-title">Izpis</div>
-                  <q-select v-model="reportType" dense outlined emit-value map-options :options="reportOptions" label="Vrsta" @update:model-value="reportOptionsChanged" />
-                  <q-select v-model="reportOrder" dense outlined emit-value map-options :options="orderOptions" label="Ureditev" @update:model-value="generateReport" />
-                  <q-select
-                    v-if="showReportChoirFilter"
-                    v-model="choirFilter"
-                    dense
-                    outlined
-                    emit-value
-                    map-options
-                    :options="choirOptions"
-                    label="Zbor"
-                    clearable
-                    @update:model-value="normalizeReportChoirFilter"
-                  />
-                  <q-select
-                    v-if="showReportAuthorFilter"
-                    v-model="reportAuthor"
-                    dense
-                    outlined
-                    clearable
-                    use-input
-                    input-debounce="250"
-                    emit-value
-                    map-options
-                    :options="authorOptions"
-                    :label="reportAuthorLabel"
-                    @filter="filterAuthors"
-                    @update:model-value="generateReport"
-                  />
-                  <q-btn color="primary" icon="receipt_long" label="Prikaži" no-caps @click="generateReport" />
-                  <q-btn class="print-button" flat icon="print" label="Tiskaj" no-caps @click="printReport" />
-                  <q-input v-model="reportFilter" dense outlined label="Išči po izpisu" clearable>
-                    <template #prepend><q-icon name="search" /></template>
-                  </q-input>
-                </article>
-                <q-table
-                  class="catalog-table report-table"
-                  flat
-                  bordered
-                  dense
-                  :rows="filteredReportRows"
-                  :columns="reportColumns"
-                  :row-key="reportRowKey"
-                  :pagination="{ rowsPerPage: 50 }"
-                  @row-click="(_, row) => openReportRow(row)"
-                >
-                  <template #body-cell-note="scope">
-                    <q-td :props="scope">
-                      <button v-if="scope.row.note" class="note-link" @click.stop="filterSongsByNote(scope.row.note)">
-                        {{ scope.row.note }}
-                      </button>
-                    </q-td>
-                  </template>
-                </q-table>
-                <section class="print-report" aria-hidden="true">
-                  <h1>{{ reportPrintTitle }}</h1>
-                  <div class="print-meta">{{ reportPrintMeta }}</div>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th
-                          v-for="column in reportColumns"
-                          :key="column.name"
-                          :class="`print-col-${column.name}`"
-                        >
-                          {{ column.label }}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="row in filteredReportRows" :key="printReportRowKey(row)">
-                        <td
-                          v-for="column in reportColumns"
-                          :key="column.name"
-                          :class="`print-col-${column.name}`"
-                        >
-                          {{ reportCell(row, column) }}
-                        </td>
-                      </tr>
-                      <tr v-if="!filteredReportRows.length">
-                        <td :colspan="reportColumns.length">Ni podatkov za izpis.</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </section>
-              </div>
-
               <div v-else-if="activeView === 'maintenance'" class="report-layout">
                 <article class="editor-panel report-options">
                   <div class="panel-title">Vzdrževanje</div>
@@ -802,7 +716,7 @@
                             </tr>
                           </thead>
                           <tbody>
-                            <tr v-for="row in filteredReportRows" :key="printReportRowKey(row)">
+                            <tr v-for="row in reportRows" :key="printReportRowKey(row)">
                               <td
                                 v-for="column in reportColumns"
                                 :key="column.name"
@@ -811,7 +725,7 @@
                                 {{ reportCell(row, column) }}
                               </td>
                             </tr>
-                            <tr v-if="!filteredReportRows.length">
+                            <tr v-if="!reportRows.length">
                               <td :colspan="reportColumns.length">Ni podatkov za izpis.</td>
                             </tr>
                           </tbody>
@@ -883,7 +797,7 @@
 <script setup>
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { QBtn, QInput, QSelect, useQuasar } from 'quasar';
-import { BookOpen, FileText, ListMusic, Monitor, Moon, PenLine, Search, Settings, Users } from 'lucide-vue-next';
+import { BookOpen, FileText, ListMusic, Monitor, Moon, PenLine, Search, Settings, Users } from '@lucide/vue';
 import { api } from './services/api.js';
 import DosSplash from './components/DosSplash.vue';
 import melodijaIconUrl from '../../electron/assets/melodija.ico?url';
@@ -992,6 +906,8 @@ const DATA_LOADING_MESSAGE = 'Nalagam podatke...';
 const loading = ref(true);
 const theme = ref('dos');
 const introVisible = ref(true);
+const showSplash = computed(() => loading.value || introVisible.value);
+const splashViewportHeight = ref();
 const entryMode = ref('');
 const entryPasswordVisible = ref(false);
 const entryPassword = ref('');
@@ -1048,7 +964,6 @@ const authorOptions = ref([]);
 const noteOptions = ref([]);
 const reportText = ref('');
 const reportRows = ref([]);
-const reportFilter = ref('');
 const noteSearch = ref('');
 const reportType = ref('songs');
 const reportOrder = ref('alpha');
@@ -1137,7 +1052,6 @@ const baseFlatViews = [
   { label: 'Opombe', view: 'notes', icon: 'inventory_2' },
   { label: 'Avtorji', view: 'authors', icon: 'groups' },
   { label: 'Zbori', view: 'choirs', icon: 'view_list' },
-  { label: 'Izpisi', view: 'reports', icon: 'receipt_long' },
   { label: 'Vzdrževanje', view: 'maintenance', icon: 'settings' },
   { label: 'Baza', view: 'database', icon: 'storage' }
 ];
@@ -1211,7 +1125,10 @@ const flatViews = computed(() => (
     ? baseFlatViews.filter((item) => !['notes', 'maintenance', 'database'].includes(item.view))
     : baseFlatViews
 ));
-const activeTitle = computed(() => baseFlatViews.find((item) => item.view === activeView.value)?.label || 'Melodija');
+const activeTitle = computed(() => {
+  if (activeView.value === 'reports') return 'Izpisi';
+  return baseFlatViews.find((item) => item.view === activeView.value)?.label || 'Melodija';
+});
 const statusLine = computed(() => 'ESC-konec  F1-potrditev  F4-nazaj  F5-šifre  F6-ABC  F7-izpis šifre  F8-izpis ABC  F10-brisanje');
 const themeIcon = computed(() => theme.value === 'modern' ? 'terminal' : 'dashboard');
 const showModernActions = computed(() => ['songs', 'authors', 'choirs', 'notes'].includes(activeView.value));
@@ -1282,17 +1199,7 @@ const reportPrintMeta = computed(() => {
   if (showReportAuthorFilter.value && reportAuthor.value) {
     parts.push(authorOptions.value.find((option) => option.value === reportAuthor.value)?.label || `${reportAuthorLabel.value} ${reportAuthor.value}`);
   }
-  if (reportFilter.value) {
-    parts.push(`Filter: ${reportFilter.value}`);
-  }
   return parts.filter(Boolean).join(' | ');
-});
-const filteredReportRows = computed(() => {
-  const needle = String(reportFilter.value || '').trim().toLocaleLowerCase('sl-SI');
-  if (!needle) return reportRows.value;
-  return reportRows.value.filter((row) => (
-    reportColumns.value.some((column) => String(reportCell(row, column)).toLocaleLowerCase('sl-SI').includes(needle))
-  ));
 });
 const maintenanceText = computed(() => [
   `SQLite: ${dbPath.value}`,
@@ -1347,7 +1254,7 @@ function reportCell(row, column) {
 }
 
 function printReportRowKey(row) {
-  return row?.[reportRowKey.value] ?? `${reportType.value}-${filteredReportRows.value.indexOf(row)}`;
+  return row?.[reportRowKey.value] ?? `${reportType.value}-${reportRows.value.indexOf(row)}`;
 }
 
 async function sha512Hex(value) {
@@ -1551,11 +1458,6 @@ async function clearSongFilters() {
 async function normalizeChoirFilter(value) {
   choirFilter.value = value || 0;
   await refreshActiveFromStart();
-}
-
-async function normalizeReportChoirFilter(value) {
-  choirFilter.value = value || 0;
-  await generateReport();
 }
 
 async function refreshAuthorsFromStart() {
@@ -1971,13 +1873,6 @@ async function openAuthorById(authorId) {
   if (author) editAuthor(author);
 }
 
-async function openChoirById(choirId) {
-  if (!choirId) return;
-  await openView('choirs');
-  const choir = choirs.value.find((row) => row.id === choirId);
-  if (choir) editChoir(choir);
-}
-
 async function focusSong(row) {
   if (!row?.ownkey) return;
   activeView.value = 'songs';
@@ -2061,21 +1956,6 @@ async function printReport() {
   if (!reportText.value && !reportRows.value.length) return;
   await nextTick();
   window.print();
-}
-
-async function openReportRow(row) {
-  if (!row) return;
-  if (row.ownkey) {
-    await focusSong(row);
-    return;
-  }
-  if (reportType.value === 'authors') {
-    await openAuthorById(row.id);
-    return;
-  }
-  if (reportType.value === 'choirs') {
-    await openChoirById(row.id);
-  }
 }
 
 async function listDosByCode() {
@@ -2934,7 +2814,7 @@ async function toggleTheme() {
   const nextTheme = theme.value === 'dos' ? 'modern' : 'dos';
   theme.value = nextTheme;
   if (nextTheme === 'modern') {
-    if (activeView.value === 'menu') {
+    if (['menu', 'reports'].includes(activeView.value)) {
       await openView('songs');
     }
   } else if (activeView.value === 'database') {
@@ -2960,7 +2840,16 @@ watch(isReadOnly, async (readOnly) => {
   }
 });
 
+function updateSplashViewportHeight() {
+  const viewport = window.visualViewport;
+  splashViewportHeight.value = viewport?.scale === 1 && viewport.height > 0
+    ? `${Math.floor(viewport.height)}px`
+    : undefined;
+}
+
 onMounted(() => {
+  updateSplashViewportHeight();
+  window.visualViewport?.addEventListener('resize', updateSplashViewportHeight);
   window.addEventListener('keydown', handleKeydown);
   initialize().catch((error) => {
     loading.value = false;
@@ -2969,6 +2858,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  window.visualViewport?.removeEventListener('resize', updateSplashViewportHeight);
   window.removeEventListener('keydown', handleKeydown);
 });
 </script>
