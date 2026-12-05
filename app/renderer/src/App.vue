@@ -46,7 +46,7 @@
           @click="toggleEntryMode"
         />
         <q-btn flat dense :icon="themeIcon" @click="toggleTheme" />
-        <q-btn class="modern-logout" flat dense icon="logout" label="Odjava" no-caps @click="logout" />
+        <q-btn class="modern-logout" flat dense no-wrap icon="logout" label="Odjava" aria-label="Odjava" no-caps @click="logout" />
       </q-toolbar>
     </q-header>
 
@@ -88,7 +88,7 @@
               <div v-if="isReadOnly" class="sheet-music-notice">
                 Za notno gradivo pišite na <a href="mailto:dusan@kafol.net">dusan@kafol.net</a> ter navedite ime skladbe in opombo.
               </div>
-              <div v-if="showModernActions" :class="['modern-actions', modernActionClass]">
+              <div v-if="showModernActions" :class="['modern-actions', modernActionClass, { 'filters-open': mobileFiltersOpen }]">
                 <q-input
                   v-if="showModernSearch"
                   ref="searchInput"
@@ -102,6 +102,20 @@
                 >
                   <template #prepend><q-icon name="search" /></template>
                 </q-input>
+                <q-btn
+                  v-if="activeView === 'songs'"
+                  class="modern-filter-toggle"
+                  flat
+                  no-caps
+                  icon="tune"
+                  label="Filtri"
+                  :aria-label="mobileFiltersOpen ? 'Skrij filtre' : 'Prikaži filtre'"
+                  :aria-expanded="mobileFiltersOpen ? 'true' : 'false'"
+                  :class="{ active: mobileFiltersOpen }"
+                  @click="mobileFiltersOpen = !mobileFiltersOpen"
+                >
+                  <q-badge v-if="activeSongFilterCount" floating color="primary">{{ activeSongFilterCount }}</q-badge>
+                </q-btn>
                 <q-input
                   v-if="activeView === 'notes'"
                   v-model="noteSearch"
@@ -116,6 +130,7 @@
                 </q-input>
                 <q-select
                   v-if="activeView === 'songs'"
+                  class="modern-filter-field"
                   v-model="choirFilter"
                   dense
                   outlined
@@ -128,6 +143,7 @@
                 />
                 <q-select
                   v-if="activeView === 'songs'"
+                  class="modern-filter-field"
                   v-model="songArrangerFilter"
                   dense
                   outlined
@@ -143,6 +159,7 @@
                 />
                 <q-select
                   v-if="activeView === 'songs'"
+                  class="modern-filter-field"
                   v-model="songLyricistFilter"
                   dense
                   outlined
@@ -158,6 +175,7 @@
                 />
                 <q-select
                   v-if="activeView === 'songs'"
+                  class="modern-filter-field"
                   v-model="noteFilter"
                   dense
                   outlined
@@ -173,6 +191,7 @@
                 />
                 <q-btn
                   v-if="activeView === 'songs'"
+                  class="modern-filter-field"
                   flat
                   icon="filter_alt_off"
                   label="Počisti filtre"
@@ -180,12 +199,12 @@
                   :disable="!hasSongFilters"
                   @click="clearSongFilters"
                 />
-                <q-btn color="primary" icon="add" label="Nov zapis" no-caps :disable="isReadOnly" @click="newRecord" />
+                <q-btn class="modern-new-record" color="primary" icon="add" label="Nov zapis" aria-label="Nov zapis" no-caps :disable="isReadOnly" @click="newRecord" />
               </div>
 
               <div v-if="activeView === 'songs'" :class="['modern-grid', { 'no-editor': !selectedRows[0] }]">
                 <q-table
-                  class="catalog-table"
+                  class="catalog-table songs-table"
                   flat
                   bordered
                   dense
@@ -480,7 +499,11 @@
                   v-model:pagination="databasePagination"
                   :rows-per-page-options="[25, 50, 100, 250]"
                   @request="requestDatabaseRows"
-                />
+                >
+                  <template #body-cell="scope">
+                    <q-td :props="scope"><span class="cell-label">{{ scope.col.label }}</span><span class="cell-value">{{ scope.value }}</span></q-td>
+                  </template>
+                </q-table>
               </div>
               <div v-if="dataLoading" class="data-loading-overlay modern-data-loader" role="status" aria-live="polite">
                 <div class="data-loading-box">
@@ -563,7 +586,7 @@
                     <span>{{ dataLoadingMessage }}</span><span class="dos-loading-cursor" aria-hidden="true">█</span>
                   </div>
 
-                  <div v-if="activeView !== 'menu'" class="dos-panel">
+                  <div v-if="activeView !== 'menu'" ref="dosPanel" class="dos-panel">
                     <div class="dos-panel-title">{{ activeTitle }}</div>
 
                     <div v-if="activeView === 'songs'" class="dos-catalog">
@@ -576,7 +599,7 @@
                         <button @click="showClassicSongs">Prikaži</button>
                       </div>
                       <div class="dos-table-scroll">
-                        <table class="dos-table">
+                        <table class="dos-table dos-songs-table">
                           <thead>
                             <tr><th>Zbor</th><th>Šifra</th><th>Naziv</th><th>Avtor</th><th>Verz</th></tr>
                           </thead>
@@ -599,7 +622,7 @@
                       <div class="dos-edit-grid">
                         <label>Zbor :</label><input v-model.number="songForm.choirId" data-dos-field="song.choir" :disabled="isReadOnly" />
                         <label>Šifra :</label><input v-model.number="songForm.number" data-dos-field="song.number" :disabled="isReadOnly" />
-                        <label>Naziv :</label><input v-model="songForm.title" data-dos-field="song.title" :disabled="isReadOnly" />
+                        <label>Naziv :</label><input class="dos-title-field" v-model="songForm.title" data-dos-field="song.title" :disabled="isReadOnly" />
                         <label>Verz :</label><input class="dos-wide-field" v-model="songForm.verse" data-dos-field="song.verse" :disabled="isReadOnly" />
                         <label>Pesnik :</label><input v-model.number="songForm.lyricistId" data-dos-field="song.lyricist" :disabled="isReadOnly" />
                         <label>Avtor :</label><input v-model.number="songForm.arrangerId" data-dos-field="song.arranger" :disabled="isReadOnly" />
@@ -700,7 +723,7 @@
                         <button class="print-button" @click="printReport">Tiskaj</button>
                       </div>
                       <pre class="dos-report">{{ reportText }}</pre>
-                      <section class="print-report" aria-hidden="true">
+                      <section class="print-report" :aria-hidden="compactLayout ? undefined : 'true'">
                         <h1>{{ reportPrintTitle }}</h1>
                         <div class="print-meta">{{ reportPrintMeta }}</div>
                         <table>
@@ -721,6 +744,7 @@
                                 v-for="column in reportColumns"
                                 :key="column.name"
                                 :class="`print-col-${column.name}`"
+                                :data-label="column.label"
                               >
                                 {{ reportCell(row, column) }}
                               </td>
@@ -919,6 +943,9 @@ const choirFilter = ref(0);
 const songArrangerFilter = ref(null);
 const songLyricistFilter = ref(null);
 const noteFilter = ref(null);
+const mobileFiltersOpen = ref(false);
+const compactLayout = ref(false);
+const dosPanel = ref(null);
 const quickJump = ref(null);
 const quickJumpOptions = ref([]);
 const selectedMain = ref(0);
@@ -1076,12 +1103,12 @@ const authorTypeOptions = [
 ];
 
 const songColumns = [
-  { name: 'choirShort', label: 'Zbor', field: 'choirShort', align: 'left', sortable: true },
-  { name: 'title', label: 'Naziv', field: 'title', align: 'left', sortable: true },
-  { name: 'note', label: 'Opomba', field: 'note', align: 'left', sortable: true },
-  { name: 'arrangerName', label: 'Avtor', field: 'arrangerName', align: 'left', sortable: true },
-  { name: 'lyricistName', label: 'Pesnik', field: 'lyricistName', align: 'left', sortable: true },
-  { name: 'verse', label: 'Verz', field: 'verse', align: 'left' }
+  { name: 'choirShort', label: 'Zbor', field: 'choirShort', align: 'left', sortable: true, classes: 'song-col-choir', headerClasses: 'song-col-choir' },
+  { name: 'title', label: 'Naziv', field: 'title', align: 'left', sortable: true, classes: 'song-col-title', headerClasses: 'song-col-title' },
+  { name: 'note', label: 'Opomba', field: 'note', align: 'left', sortable: true, classes: 'song-col-note', headerClasses: 'song-col-note' },
+  { name: 'arrangerName', label: 'Avtor', field: 'arrangerName', align: 'left', sortable: true, classes: 'song-col-arranger', headerClasses: 'song-col-arranger' },
+  { name: 'lyricistName', label: 'Pesnik', field: 'lyricistName', align: 'left', sortable: true, classes: 'song-col-lyricist', headerClasses: 'song-col-lyricist' },
+  { name: 'verse', label: 'Verz', field: 'verse', align: 'left', classes: 'song-col-verse', headerClasses: 'song-col-verse' }
 ];
 
 const authorColumns = [
@@ -1146,6 +1173,12 @@ const hasSongFilters = computed(() => (
   || Boolean(songLyricistFilter.value)
   || Boolean(noteFilter.value)
 ));
+const activeSongFilterCount = computed(() => [
+  choirFilter.value,
+  songArrangerFilter.value,
+  songLyricistFilter.value,
+  noteFilter.value
+].filter(Boolean).length);
 const showReportChoirFilter = computed(() => ['songs', 'by-arranger', 'by-lyricist'].includes(reportType.value));
 const showReportAuthorFilter = computed(() => ['songs', 'authors', 'choirs', 'by-arranger', 'by-lyricist'].includes(reportType.value));
 const searchLabel = computed(() => activeView.value === 'authors' ? 'Išči avtorja' : 'Išči skladbo, verz, avtorja, pesnika ali opombo');
@@ -2433,8 +2466,10 @@ function clearClassicViewData(view) {
 async function openView(view, { load = true } = {}) {
   await ensureBootstrap();
   cancelServicePassword();
+  const viewChanged = activeView.value !== view;
   activeView.value = view;
   resetDosPosition();
+  if (viewChanged) revealDosPanel();
   if (!load) {
     clearClassicViewData(view);
     return;
@@ -2840,6 +2875,24 @@ watch(isReadOnly, async (readOnly) => {
   }
 });
 
+// Matches the CSS breakpoint where the page switches to a single document scroll.
+const COMPACT_LAYOUT_QUERY = '(max-width: 980px), (max-height: 500px)';
+const layoutQueries = [];
+
+function watchLayoutQuery(query, target) {
+  const media = window.matchMedia?.(query);
+  if (!media) return;
+  const update = () => { target.value = media.matches; };
+  update();
+  media.addEventListener('change', update);
+  layoutQueries.push(() => media.removeEventListener('change', update));
+}
+
+function revealDosPanel() {
+  if (theme.value !== 'dos' || !compactLayout.value) return;
+  nextTick(() => dosPanel.value?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+}
+
 function updateSplashViewportHeight() {
   const viewport = window.visualViewport;
   splashViewportHeight.value = viewport?.scale === 1 && viewport.height > 0
@@ -2848,6 +2901,7 @@ function updateSplashViewportHeight() {
 }
 
 onMounted(() => {
+  watchLayoutQuery(COMPACT_LAYOUT_QUERY, compactLayout);
   updateSplashViewportHeight();
   window.visualViewport?.addEventListener('resize', updateSplashViewportHeight);
   window.addEventListener('keydown', handleKeydown);
@@ -2858,6 +2912,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  layoutQueries.splice(0).forEach((stop) => stop());
   window.visualViewport?.removeEventListener('resize', updateSplashViewportHeight);
   window.removeEventListener('keydown', handleKeydown);
 });

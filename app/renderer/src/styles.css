@@ -56,7 +56,9 @@ body,
 }
 
 .modern-quick-jump {
-  width: min(460px, 42vw);
+  flex: 0 1 460px;
+  width: auto;
+  min-width: 0;
 }
 
 .modern-quick-jump .q-field__control,
@@ -77,7 +79,7 @@ body,
 .modern-shell {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  height: calc(100vh - 50px);
+  height: 100%;
   min-height: 0;
   overflow: hidden;
   background: #eef3f1;
@@ -981,10 +983,13 @@ body,
 .dos-work {
   isolation: isolate;
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
   padding: 20px 14px 12px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .dos-data-loader {
@@ -1025,7 +1030,7 @@ body,
 .dos-menu {
   position: relative;
   z-index: 10;
-  width: 194px;
+  width: 206px;
   min-height: 224px;
   padding: 24px 8px 10px;
   border: 1px solid #001313;
@@ -1140,7 +1145,9 @@ body,
 .dos-panel {
   position: relative;
   z-index: 40;
+  flex: 0 0 auto;
   margin-left: 455px;
+  margin-bottom: 10px;
   min-height: 270px;
   padding: 20px 10px 10px;
   border: 1px solid #001313;
@@ -1272,10 +1279,11 @@ body,
 }
 
 .dos-sheet-notice {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
+  position: relative;
   z-index: 45;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  margin-top: auto;
   box-sizing: border-box;
   max-width: min(520px, calc(100% - 28px));
   padding: 8px 8px;
@@ -1310,6 +1318,72 @@ body,
   white-space: nowrap;
 }
 
+/* ---------- Responsive ---------- */
+
+.modern-filter-toggle {
+  display: none !important;
+}
+
+.catalog-table tbody tr.selected {
+  background: #cdeee7;
+}
+
+.cell-label {
+  display: none;
+}
+
+/* Tables wrap long values instead of forcing sideways scrolling. */
+.catalog-table .q-table {
+  width: 100%;
+}
+
+.catalog-table td,
+.catalog-table th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.catalog-table .table-link,
+.catalog-table .note-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dos-table-scroll .dos-table {
+  width: 100%;
+}
+
+.dos-table th,
+.dos-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.dos-table tr > :first-child,
+.dos-songs-table tr > :nth-child(2) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* The fixed header takes 50px; the page below it fills the rest of the window. */
+.melodija-app.modern:not(.splash-active) .app-page {
+  height: calc(100vh - 50px);
+}
+
+.modern-header .q-toolbar {
+  min-height: 50px;
+}
+
+/* The classic report keeps its 120-column layout and scales its font down to fit. */
+.dos-panel {
+  container-type: inline-size;
+}
+
+.dos-report {
+  font-size: clamp(8px, calc((100cqw - 40px) / 72), 14px);
+}
+
 @media (max-width: 1400px) and (min-width: 1201px) {
   .modern-actions.is-songs {
     grid-template-columns: minmax(220px, 2fr) minmax(120px, 1fr) repeat(2, minmax(160px, 1.25fr));
@@ -1324,7 +1398,7 @@ body,
   }
 }
 
-@media (max-width: 1200px) and (min-width: 981px) {
+@media screen and (max-width: 1200px) {
   .modern-actions.is-songs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1334,33 +1408,8 @@ body,
   }
 }
 
-@media (max-width: 980px) {
-  .modern-shell,
-  .report-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .modern-shell {
-    grid-template-rows: auto minmax(0, 1fr);
-    height: calc(100vh - 50px);
-  }
-
-  .report-layout {
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .modern-nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-height: 142px;
-    border-right: 0;
-    border-bottom: 1px solid #ccd8d5;
-  }
-
-  .modern-actions {
-    grid-template-columns: 1fr;
-  }
-
+/* DOS: once the panel can no longer sit beside the menus, stack menus above the panel. */
+@media screen and (max-width: 1180px), screen and (max-height: 500px) {
   .dos-work {
     display: flex;
     flex-direction: column;
@@ -1372,7 +1421,7 @@ body,
     position: relative;
     inset: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(194px, 334px));
+    grid-template-columns: repeat(auto-fit, minmax(206px, 334px));
     gap: 10px;
     align-items: start;
     justify-content: start;
@@ -1406,24 +1455,310 @@ body,
 
   .dos-catalog {
     min-width: 0;
-    overflow-x: auto;
   }
 
-  .dos-form-row,
+  .dos-sheet-notice {
+    position: static;
+    max-width: none;
+    flex: 0 0 auto;
+  }
+
+  .dos-form-row {
+    grid-template-columns: 70px minmax(120px, 1fr) minmax(92px, 180px) 96px;
+  }
+
   .dos-buttons {
-    grid-template-columns: 70px minmax(120px, 1fr) minmax(92px, 140px) 92px;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+
+  .dos-buttons button {
+    height: auto;
+    min-height: 28px;
+    padding: 3px 6px;
+    white-space: normal;
   }
 
   .dos-edit-grid,
   .dos-edit-grid.compact {
-    grid-template-columns: 70px minmax(96px, 1fr) 70px minmax(140px, 1fr);
+    grid-template-columns: 70px minmax(0, 1fr) 70px minmax(0, 1fr);
   }
 
-  .dos-edit-grid .dos-wide-field {
-    grid-column: span 3;
+  .dos-edit-grid label:has(+ .dos-wide-field),
+  .dos-edit-grid label:has(+ .dos-title-field) {
+    grid-column: 1;
+  }
+
+  .dos-edit-grid .dos-wide-field,
+  .dos-edit-grid .dos-title-field {
+    grid-column: 2 / -1;
+  }
+
+  .dos-edit-grid input {
+    min-width: 0;
+  }
+
+  .dos-table.narrow {
+    max-width: none;
   }
 }
 
+/* Editor becomes an overlay drawer once the table and sidebar no longer fit side by side. */
+@media screen and (max-width: 1100px) and (min-width: 721px) and (min-height: 501px) {
+  .modern-grid,
+  .modern-grid.no-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modern-grid > .modern-editor-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5000;
+    width: min(440px, 100vw);
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-left: 1px solid #163331;
+    border-radius: 0;
+    box-shadow: -8px 0 16px rgba(6, 23, 22, 0.25);
+  }
+}
+
+/* ---------- Tablets, phones and short landscape screens: one natural page scroll ---------- */
+@media screen and (max-width: 980px), screen and (max-height: 500px) {
+  html,
+  body,
+  #app {
+    height: auto;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .app-page,
+  .melodija-app.modern:not(.splash-active) .app-page {
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Let the shell fill the q-page's own min-height so no bare background shows below short lists. */
+  .melodija-app.modern:not(.splash-active) .app-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .melodija-app.modern:not(.splash-active) .modern-shell {
+    flex: 1 0 auto;
+  }
+
+  .modern-header .modern-logout {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+  }
+
+  .modern-header .modern-logout .block {
+    display: none !important;
+  }
+
+  .modern-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: start;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .modern-main,
+  .modern-grid,
+  .report-layout {
+    height: auto;
+    overflow: visible;
+  }
+
+  .report-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .report-layout > .catalog-table,
+  .report-layout > .catalog-table .q-table__middle,
+  .catalog-table .q-table__middle {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .database-table .q-table__bottom {
+    position: static;
+  }
+
+  .report-preview {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .modern-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-right: 0;
+    border-bottom: 1px solid #ccd8d5;
+  }
+
+  .catalog-table .q-table__bottom {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    height: auto;
+  }
+
+  /* DOS */
+  .dos-shell:not(.intro-mode) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .dos-frame {
+    overflow: visible;
+  }
+
+  .dos-side {
+    place-content: start center;
+    padding-top: 24px;
+  }
+
+  .dos-work {
+    overflow: visible;
+  }
+
+  .dos-panel {
+    scroll-margin-top: 8px;
+  }
+
+  .dos-status {
+    height: auto;
+    min-height: 24px;
+    padding: 4px 8px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .dos-table-scroll {
+    overflow-x: visible;
+  }
+
+  .dos-table,
+  .dos-table-scroll .dos-table {
+    table-layout: fixed;
+  }
+
+  .dos-table tr > :first-child {
+    width: 56px;
+  }
+
+  .dos-table.narrow tr > :last-child,
+  .dos-lookup .dos-table td:last-child {
+    width: 64px;
+  }
+
+  .dos-lookup .dos-table td:first-child {
+    width: 56px;
+  }
+
+  .dos-songs-table tr > :nth-child(2) {
+    width: 52px;
+  }
+
+  .dos-songs-table tr > :nth-child(4) {
+    width: 26%;
+  }
+
+  .dos-songs-table tr > :nth-child(5) {
+    width: 24%;
+  }
+
+  /* Reports: readable list instead of a 120-column preformatted listing. */
+  .dos-report {
+    display: none;
+  }
+
+  .print-report {
+    display: block;
+    min-width: 0;
+    color: #eaffff;
+    background: #0000a8;
+    padding: 8px;
+  }
+
+  .print-report h1 {
+    margin: 0 0 4px;
+    font: 700 14px/1.3 "Courier New", monospace;
+    letter-spacing: 2px;
+  }
+
+  .print-report .print-meta {
+    margin-bottom: 8px;
+    color: #8be0d7;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .print-report table,
+  .print-report tbody,
+  .print-report tr,
+  .print-report td {
+    display: block;
+    width: auto;
+  }
+
+  .print-report thead {
+    display: none;
+  }
+
+  .print-report tr {
+    padding: 6px 0;
+    border-bottom: 1px solid #58aaa7;
+  }
+
+  .print-report td {
+    overflow-wrap: anywhere;
+  }
+
+  .print-report td:empty {
+    display: none;
+  }
+
+  .print-report td:not(.print-col-title):not(.print-col-name):not(.print-col-choirShort)::before {
+    content: attr(data-label) ": ";
+    color: #8be0d7;
+  }
+
+  .print-report tr:has(> .print-col-choirShort) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1ch;
+  }
+
+  .print-report tr:has(> .print-col-choirShort) > td:not(.print-col-choirShort):not(.print-col-title) {
+    grid-column: 1 / -1;
+  }
+
+  .print-report .print-col-choirShort,
+  .print-report .print-col-title,
+  .print-report .print-col-name {
+    font-weight: 700;
+    color: #fff;
+  }
+}
+
+/* ---------- Splash on touch devices ---------- */
 @media (max-width: 720px), (hover: none) and (pointer: coarse) {
   .splash-active,
   .splash-active .app-page {
@@ -1446,16 +1781,9 @@ body,
   }
 }
 
-@media (max-width: 720px) {
-  html,
-  body,
-  #app,
-  .app-page {
-    overflow: auto;
-  }
-
+/* ---------- Phones (portrait) and short landscape screens ---------- */
+@media screen and (max-width: 720px), screen and (max-height: 500px) {
   .modern-header .q-toolbar {
-    min-height: 50px;
     flex-wrap: wrap;
     padding: 6px 8px;
   }
@@ -1468,36 +1796,104 @@ body,
     display: none !important;
   }
 
-  .modern-logout {
-    width: 36px;
-    min-width: 36px;
-    padding: 0;
-  }
-
-  .modern-logout .block {
-    display: none !important;
-  }
-
   .modern-quick-jump {
     order: 2;
+    flex: 1 1 100%;
     width: 100%;
   }
 
-  .modern-shell {
-    height: auto;
-    min-height: calc(100vh - 50px);
-    overflow: visible;
+  .modern-main {
+    padding: 10px;
   }
 
-  .modern-main,
-  .modern-grid,
-  .report-layout {
-    height: auto;
-    overflow: visible;
+  .modern-nav {
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .modern-nav .q-btn {
+    min-height: 36px;
+    padding: 4px 6px;
+  }
+
+  .modern-nav .q-btn .block {
+    font-size: 12px;
+  }
+
+  /* Actions: search + filter toggle + new record in one row, filters fold out below. */
+  .modern-actions,
+  .modern-actions.is-compact {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .modern-actions.is-songs {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+
+  .modern-actions.is-single {
+    grid-template-columns: auto;
+  }
+
+  .modern-actions > .q-field {
+    order: 1;
+  }
+
+  .modern-actions > .modern-filter-toggle {
+    display: inline-flex !important;
+    order: 2;
+  }
+
+  .modern-actions > .modern-new-record {
+    order: 3;
+  }
+
+  .modern-actions > .modern-filter-field {
+    order: 10;
+    grid-column: 1 / -1;
+    display: none;
+  }
+
+  .modern-actions.filters-open > .modern-filter-field {
+    display: flex;
+  }
+
+  .modern-actions.filters-open > .q-btn.modern-filter-field {
+    display: inline-flex;
+  }
+
+  .modern-actions.is-songs > .q-btn {
+    width: auto;
+  }
+
+  .modern-actions.is-songs > .q-btn.modern-filter-field {
+    width: 100%;
+  }
+
+  .modern-actions:not(.is-single) > .modern-filter-toggle .block,
+  .modern-actions:not(.is-single) > .modern-new-record .block {
+    display: none !important;
+  }
+
+  .modern-shell .modern-actions:not(.is-single) > .modern-filter-toggle,
+  .modern-shell .modern-actions:not(.is-single) > .modern-new-record {
+    min-width: 42px;
+    min-height: 40px;
+    padding: 0 10px;
+  }
+
+  .modern-shell .modern-filter-toggle.active {
+    background: #123f3d !important;
+    color: #f4fffd !important;
+  }
+
+  .modern-shell .modern-filter-toggle.active .q-icon {
+    color: #f4fffd;
   }
 
   .modern-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .modern-grid > .catalog-table {
@@ -1514,35 +1910,171 @@ body,
     box-sizing: border-box;
     width: 100%;
     height: auto;
-    max-height: min(78vh, 680px);
+    max-height: min(85dvh, 680px);
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior: contain;
     border: 1px solid #163331;
     border-bottom: 0;
     border-radius: 8px 8px 0 0;
     box-shadow: 0 -8px 8px rgba(6, 23, 22, 0.25);
   }
 
-  .modern-nav .q-btn {
-    min-height: 38px;
+  .form-split {
+    grid-template-columns: minmax(0, 1fr) 96px;
+  }
+
+  /* Tables: drop the selection checkbox column (rows are tappable). */
+  .modern-shell .catalog-table .q-table {
+    table-layout: fixed;
+  }
+
+  .modern-shell .catalog-table th,
+  .modern-shell .catalog-table td {
+    height: auto;
+    white-space: normal;
+  }
+
+  .modern-shell .catalog-table th.q-table--col-auto-width,
+  .modern-shell .catalog-table td.q-table--col-auto-width {
+    display: none;
+  }
+
+  .modern-shell .catalog-table th.text-right,
+  .modern-shell .catalog-table td.text-right {
+    width: 72px;
+  }
+
+  .modern-shell .catalog-table tbody tr.selected td::after {
+    content: none;
+  }
+
+  .modern-shell .catalog-table .q-table__bottom {
+    padding: 6px 10px;
+  }
+
+  .modern-shell .catalog-table .q-table__bottom .q-table__separator {
+    display: none;
+  }
+
+  /* Songs: each row becomes a compact card. */
+  .modern-shell .catalog-table.songs-table .q-table,
+  .modern-shell .catalog-table.songs-table thead,
+  .modern-shell .catalog-table.songs-table tbody {
+    display: block;
+  }
+
+  .modern-shell .catalog-table.songs-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    height: auto;
     padding: 4px 6px;
   }
 
-  .modern-nav .q-btn .block {
-    font-size: 12px;
+  .modern-shell .catalog-table.songs-table thead th {
+    display: block;
+    height: auto;
+    padding: 4px 6px;
+    border: 0;
   }
 
-  .catalog-table .q-table__middle {
-    max-height: 56vh;
-    overflow: auto;
+  .modern-shell .catalog-table.songs-table thead th:not(.sortable) {
+    display: none;
   }
 
-  .dos-shell:not(.intro-mode) {
-    grid-template-rows: 37px minmax(0, 1fr) auto 24px;
-    height: 100vh;
-    min-height: 0;
+  .modern-shell .catalog-table.songs-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    height: auto;
+    padding: 8px 10px;
+    border-bottom: 1px solid #d1dfdc;
+    cursor: pointer;
   }
 
+  .modern-shell .catalog-table.songs-table tbody td {
+    display: block;
+    height: auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+  }
+
+  .modern-shell .catalog-table.songs-table tbody td.q-table--col-auto-width,
+  .modern-shell .catalog-table.songs-table tbody td:empty {
+    display: none;
+  }
+
+  .modern-shell .catalog-table.songs-table td.song-col-choir {
+    order: 1;
+    flex: 0 0 auto;
+    color: #236861;
+    font-weight: 700;
+  }
+
+  .modern-shell .catalog-table.songs-table td.song-col-title {
+    order: 2;
+    flex: 1 1 calc(100% - 80px);
+    font-weight: 700;
+  }
+
+  .modern-shell .catalog-table.songs-table td.song-col-arranger {
+    order: 3;
+  }
+
+  .modern-shell .catalog-table.songs-table td.song-col-lyricist {
+    order: 4;
+  }
+
+  .modern-shell .catalog-table.songs-table td.song-col-note {
+    order: 5;
+  }
+
+  .modern-shell .catalog-table.songs-table td.song-col-verse {
+    order: 6;
+    flex: 1 1 100%;
+    color: #4a6461;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  /* Database: label / value pairs per row. */
+  .modern-shell .catalog-table.database-table .q-table,
+  .modern-shell .catalog-table.database-table tbody,
+  .modern-shell .catalog-table.database-table tbody tr {
+    display: block;
+  }
+
+  .modern-shell .catalog-table.database-table thead {
+    display: none;
+  }
+
+  .modern-shell .catalog-table.database-table tbody tr {
+    height: auto;
+    padding: 8px 10px;
+    border-bottom: 1px solid #d1dfdc;
+  }
+
+  .modern-shell .catalog-table.database-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(72px, 36%) minmax(0, 1fr);
+    gap: 8px;
+    height: auto;
+    padding: 1px 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .modern-shell .catalog-table.database-table .cell-label {
+    display: block;
+    color: #315655;
+    font-weight: 700;
+  }
+
+  /* ---------- DOS ---------- */
   .dos-shell.intro-mode {
     align-content: start;
     align-items: start;
@@ -1567,21 +2099,6 @@ body,
     display: none;
   }
 
-  .dos-work {
-    padding: 18px 8px 8px;
-    overflow: auto;
-  }
-
-  .dos-menu-stack {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .dos-menu,
-  .dos-menu.secondary {
-    width: 100%;
-  }
-
   .dos-frame {
     grid-template-columns: 24px minmax(0, 1fr);
     margin: 2px;
@@ -1594,6 +2111,38 @@ body,
     line-height: 1.7;
   }
 
+  .dos-work {
+    padding: 18px 8px 8px;
+  }
+
+  .dos-menu-stack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .dos-menu,
+  .dos-menu.secondary {
+    width: 100%;
+  }
+
+  .dos-menu {
+    padding-bottom: 8px;
+  }
+
+  .dos-menu button {
+    display: flex;
+    align-items: flex-start;
+    height: auto;
+    min-height: 28px;
+    padding: 5px 6px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .dos-marker {
+    flex: 0 0 24px;
+  }
+
   .dos-panel {
     padding: 20px 8px 10px;
   }
@@ -1604,31 +2153,38 @@ body,
   }
 
   .dos-sheet-notice {
-    position: static;
-    margin: 0 8px 4px;
-    max-width: none;
-    max-height: 48px;
+    align-self: stretch;
+    margin: 0;
     padding: 7px 9px;
-    overflow: hidden;
   }
 
-  .dos-form-row,
-  .dos-buttons {
+  .dos-form-row {
     grid-template-columns: 70px minmax(0, 1fr);
     max-width: 100%;
     min-width: 0;
   }
 
-  .dos-form-row.single-action {
-    grid-template-columns: 70px minmax(0, 1fr);
+  .dos-maintenance .dos-form-row {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+
+  .dos-form-row > :not(label):not(:nth-child(2)) {
+    grid-column: 1 / -1;
+  }
+
+  .dos-form-row.single-action > button {
+    grid-column: 2;
   }
 
   .dos-form-row button,
   .dos-form-row select,
-  .dos-form-row input,
-  .dos-buttons button {
+  .dos-form-row input {
     min-width: 0;
     width: 100%;
+  }
+
+  .dos-form-row button {
+    min-height: 28px;
   }
 
   .dos-edit-grid,
@@ -1638,20 +2194,79 @@ body,
     min-width: 0;
   }
 
-  .dos-edit-grid .dos-wide-field {
+  .dos-edit-grid label:has(+ .dos-wide-field),
+  .dos-edit-grid label:has(+ .dos-title-field) {
+    grid-column: auto;
+  }
+
+  .dos-edit-grid .dos-wide-field,
+  .dos-edit-grid .dos-title-field {
     grid-column: 2;
   }
 
-  .dos-maintenance .dos-form-row {
-    grid-template-columns: 90px minmax(0, 1fr);
+  .dos-songs-table tr > :nth-child(5) {
+    display: none;
   }
 
-  .dos-report {
-    max-height: 42vh;
+  .dos-table {
+    font-size: 12px;
+  }
+
+  .dos-table th,
+  .dos-table td {
+    padding: 2px 3px;
+    overflow-wrap: break-word;
+  }
+
+  .dos-table tr > :first-child,
+  .dos-lookup .dos-table td:first-child {
+    width: 44px;
+  }
+
+  .dos-songs-table tr > :nth-child(2) {
+    width: 46px;
+  }
+
+  .dos-songs-table tr > :nth-child(4) {
+    width: 30%;
+  }
+
+  .dos-lookup {
+    padding-top: 26px;
   }
 
   .print-button {
     display: none;
+  }
+}
+
+/* Short landscape phones: splash and entry buttons stacked so they never overlap. */
+@media screen and (max-height: 500px) {
+  .dos-shell.intro-mode {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-block: 8px;
+  }
+
+  .dos-shell.intro-mode .dos-intro {
+    flex: 0 1 auto;
+    width: auto;
+    height: auto;
+  }
+
+  .dos-shell.intro-mode .dos-cobol-screen {
+    width: min(640px, calc(100vw - 16px), calc((100dvh - 80px) * 640 / 336));
+  }
+
+  .splash-entry-panel,
+  .splash-loading-panel {
+    position: static;
+    width: auto;
+    flex-direction: row;
+    transform: none;
   }
 }
 
